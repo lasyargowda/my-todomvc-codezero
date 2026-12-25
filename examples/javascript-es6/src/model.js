@@ -13,15 +13,17 @@ class Model {
      *
      * @param {string} [title] The title of the task
      * @param {string} [priority] The priority of the task
+     * @param {string} [dueDate] The optional due date of the task
      * @param {function} [callback] The callback to fire after the model is created
      */
-    create(title, priority, callback) {
+    create(title, priority, dueDate, callback) {
         title = title || "";
 
         const newItem = {
             title: title.trim(),
             completed: false,
             priority: priority || "Medium",
+            dueDate: dueDate || "",
         };
 
         this.storage.save(newItem, callback);

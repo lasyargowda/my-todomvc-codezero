@@ -21,7 +21,7 @@ const _elementComplete = (id, completed) => {
     qs("input", listItem).checked = completed;
 };
 
-const _editItem = (id, title) => {
+const _editItem = (id, title, dueDate) => {
     const listItem = qs(`[data-id="${id}"]`);
 
     if (!listItem)
@@ -35,22 +35,72 @@ const _editItem = (id, title) => {
     listItem.appendChild(input);
     input.focus();
     input.value = title;
+
+    const dueDateInput = document.createElement("input");
+    dueDateInput.className = "edit-due-date";
+    dueDateInput.type = "date";
+    dueDateInput.value = dueDate || "";
+    listItem.appendChild(dueDateInput);
 };
 
-const _editItemDone = (id, title) => {
+const _editItemDone = (id, title, dueDate) => {
     const listItem = qs(`[data-id="${id}"]`);
 
     if (!listItem)
         return;
 
     const input = qs("input.edit", listItem);
-    listItem.removeChild(input);
+    if (input)
+        listItem.removeChild(input);
+
+    const dueDateInput = qs("input.edit-due-date", listItem);
+    if (dueDateInput)
+        listItem.removeChild(dueDateInput);
 
     listItem.className = listItem.className.replace(" editing", "");
 
     qsa("label .todo-title", listItem).forEach((titleElement) => {
         titleElement.textContent = title;
     });
+
+    const dueDateElement = qs("label .due-date-label", listItem);
+    if (dueDateElement) {
+        dueDateElement.textContent = dueDate ? `Due ${dueDate}` : "";
+        dueDateElement.style.display = dueDate ? "inline-block" : "none";
+    }
+};
+
+const _editDueDateDone = (id, dueDate) => {
+    const listItem = qs(`[data-id="${id}"]`);
+    if (!listItem)
+        return;
+
+    listItem.className = listItem.className.replace(" editing-due-date", "");
+
+    const dueDateElement = qs("label .due-date-label", listItem);
+    if (dueDateElement) {
+        dueDateElement.textContent = dueDate ? `Due ${dueDate}` : "Add due date";
+        dueDateElement.style.display = "inline-block";
+        dueDateElement.classList.toggle("due-date-empty", !dueDate);
+    }
+
+    const dueDateInput = qs("input.due-date-edit", listItem);
+    if (dueDateInput) {
+        dueDateInput.value = dueDate || "";
+    }
+};
+
+const _editDueDate = (id, dueDate) => {
+    const listItem = qs(`[data-id="${id}"]`);
+    if (!listItem)
+        return;
+
+    listItem.className = `${listItem.className} editing-due-date`;
+    const dueDateInput = qs("input.due-date-edit", listItem);
+    if (dueDateInput) {
+        dueDateInput.value = dueDate || "";
+        dueDateInput.focus();
+    }
 };
 
 const _itemId = (element) => {
@@ -87,6 +137,7 @@ export default class View {
         this.$toggleAll = qs(".toggle-all-label");
         this.$newTodo = qs(".new-todo");
         this.$newTodoPriority = qs(".new-todo-priority");
+        this.$newTodoDueDate = qs(".new-todo-due-date");
 
         this.render = this.render.bind(this);
         this.bindCallback = this.bindCallback.bind(this);
@@ -115,6 +166,7 @@ export default class View {
             case "clearNewTodo":
                 this.$newTodo.value = "";
                 this.$newTodoPriority.value = "Medium";
+                this.$newTodoDueDate.value = "";
                 break;
             case "removeItem":
                 _removeItem(parameter, this.$todoList);
@@ -126,10 +178,16 @@ export default class View {
                 _elementComplete(parameter.id, parameter.completed);
                 break;
             case "editItem":
-                _editItem(parameter.id, parameter.title);
+                _editItem(parameter.id, parameter.title, parameter.dueDate);
                 break;
             case "editItemDone":
-                _editItemDone(parameter.id, parameter.title);
+                _editItemDone(parameter.id, parameter.title, parameter.dueDate);
+                break;
+            case "editDueDateDone":
+                _editDueDateDone(parameter.id, parameter.dueDate);
+                break;
+            case "editDueDate":
+                _editDueDate(parameter.id, parameter.dueDate);
                 break;
             case "clearCompletedButton":
                 this._clearCompletedButton(parameter.completed, parameter.visible, this.clearCompletedButton);
@@ -143,6 +201,7 @@ export default class View {
                 $on(this.$newTodo, "change", () => handler({
                     title: this.$newTodo.value,
                     priority: this.$newTodoPriority.value,
+                    dueDate: this.$newTodoDueDate.value,
                 }));
                 break;
             case "removeCompleted":
@@ -157,6 +216,9 @@ export default class View {
             case "itemEdit":
                 $delegate(this.$todoList, "li label", "dblclick", (e) => handler({ id: _itemId(e.target) }));
                 break;
+            case "itemDueDateEdit":
+                $delegate(this.$todoList, "li .due-date-label", "click", (e) => handler({ id: _itemId(e.target) }));
+                break;
             case "itemRemove":
                 $delegate(this.$todoList, ".destroy", "click", (e) => handler({ id: _itemId(e.target) }));
                 break;
@@ -166,9 +228,12 @@ export default class View {
             case "itemEditDone":
                 $delegate(this.$todoList, "li .edit", "blur", function (e) {
                     if (!e.target.dataset.iscanceled) {
+                        const listItem = $parent(e.target, "li");
+                        const dueDateInput = qs("input.edit-due-date", listItem);
                         handler({
                             id: _itemId(e.target),
                             title: e.target.value,
+                            dueDate: dueDateInput ? dueDateInput.value : "",
                         });
                     }
                 });
@@ -177,8 +242,14 @@ export default class View {
                         e.target.blur();
                 });
                 break;
+            case "itemDueDateSave":
+                $delegate(this.$todoList, "li .due-date-edit", "change", (e) => handler({
+                    id: _itemId(e.target),
+                    dueDate: e.target.value,
+                }));
+                break;
             case "itemEditCancel":
-                $delegate(this.$todoList, "li .edit", "keyup", (e) => {
+                $delegate(this.$todoList, "li .edit, li .edit-due-date", "keyup", (e) => {
                     if (e.keyCode === ESCAPE_KEY) {
                         e.target.dataset.iscanceled = true;
                         e.target.blur();

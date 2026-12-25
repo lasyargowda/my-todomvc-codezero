@@ -8,10 +8,12 @@ class Controller {
         this.model = model;
         this.view = view;
 
-        this.view.bindCallback("newTodo", (todo) => this.addItem(todo.title, todo.priority));
+        this.view.bindCallback("newTodo", (todo) => this.addItem(todo.title, todo.priority, todo.dueDate));
         this.view.bindCallback("itemEdit", (item) => this.editItem(item.id));
-        this.view.bindCallback("itemEditDone", (item) => this.editItemSave(item.id, item.title));
+        this.view.bindCallback("itemEditDone", (item) => this.editItemSave(item.id, item.title, item.dueDate));
         this.view.bindCallback("itemEditCancel", (item) => this.editItemCancel(item.id));
+        this.view.bindCallback("itemDueDateEdit", (item) => this.editDueDateField(item.id));
+        this.view.bindCallback("itemDueDateSave", (item) => this.editDueDate(item.id, item.dueDate));
         this.view.bindCallback("itemRemove", (item) => this.removeItem(item.id));
         this.view.bindCallback("itemToggle", (item) => this.toggleComplete(item.id, item.completed));
         this.view.bindCallback("removeCompleted", () => this.removeCompletedItems());
@@ -53,11 +55,11 @@ class Controller {
      * An event to fire whenever you want to add an item. Simply pass in the event
      * object and it'll handle the DOM insertion and saving of the new item.
      */
-    addItem(title, priority) {
+    addItem(title, priority, dueDate) {
         if (title.trim() === "")
             return;
 
-        this.model.create(title, priority, () => {
+        this.model.create(title, priority, dueDate, () => {
             this.view.render("clearNewTodo");
             this._filter(true);
         });
@@ -68,24 +70,37 @@ class Controller {
      */
     editItem(id) {
         this.model.read(id, (data) => {
-            let title = data[0].title;
-            this.view.render("editItem", { id, title });
+            const title = data[0].title;
+            const dueDate = data[0].dueDate || "";
+            this.view.render("editItem", { id, title, dueDate });
         });
     }
 
     /*
      * Finishes the item editing mode successfully.
      */
-    editItemSave(id, title) {
+    editItemSave(id, title, dueDate) {
         title = title.trim();
 
         if (title.length !== 0) {
-            this.model.update(id, { title }, () => {
-                this.view.render("editItemDone", { id, title });
+            this.model.update(id, { title, dueDate: dueDate || "" }, () => {
+                this.view.render("editItemDone", { id, title, dueDate });
             });
         } else {
             this.removeItem(id);
         }
+    }
+
+    editDueDate(id, dueDate) {
+        this.model.update(id, { dueDate: dueDate || "" }, () => {
+            this.view.render("editDueDateDone", { id, dueDate });
+        });
+    }
+
+    editDueDateField(id) {
+        this.model.read(id, (data) => {
+            this.view.render("editDueDate", { id, dueDate: data[0].dueDate || "" });
+        });
     }
 
     /*
@@ -94,7 +109,8 @@ class Controller {
     editItemCancel(id) {
         this.model.read(id, (data) => {
             const title = data[0].title;
-            this.view.render("editItemDone", { id, title });
+            const dueDate = data[0].dueDate || "";
+            this.view.render("editItemDone", { id, title, dueDate });
         });
     }
 

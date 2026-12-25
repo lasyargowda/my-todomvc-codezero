@@ -38,6 +38,36 @@
     font: inherit;
 }
 
+.new-todo-due-date-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 60px;
+    border-top: 1px solid #e6e6e6;
+    color: #777;
+    font-size: 14px;
+}
+
+.new-todo-due-date,
+.todo-list li .edit-due-date {
+    padding: 4px 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    color: #4d4d4d;
+    background: #fff;
+    font: inherit;
+}
+
+.todo-list li .edit-due-date {
+    display: none;
+    margin: 0 0 12px 43px;
+    font-size: 16px;
+}
+
+.todo-list li.editing .edit-due-date {
+    display: block;
+}
+
 .todo-list li label .priority-label {
     display: inline-block;
     margin-left: 12px;
@@ -62,4 +92,35 @@
 .todo-list li label .priority-low {
     color: #237a3b;
     background: #e5f4e8;
+}
+
+.todo-list li label .due-date-label {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: #4d4d4d;
+    background: #ededed;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.todo-list li label .due-date-edit {
+    display: none;
+    margin-left: 12px;
+    padding: 3px 6px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 12px;
+}
+
+.todo-list li.editing-due-date label .due-date-label {
+    display: none;
+}
+
+.todo-list li.editing-due-date label .due-date-edit {
+    display: inline-block;
 }

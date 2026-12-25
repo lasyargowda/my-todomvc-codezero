@@ -15,11 +15,11 @@ const reHasUnescapedHtml = new RegExp(reUnescapedHtml.source);
 const escape = (str) => str && reHasUnescapedHtml.test(str) ? str.replace(reUnescapedHtml, escapeHtmlChar) : str;
 const escapeHtmlChar = (chr) => htmlEscapes[chr];
 
-const createTodoItem = ({ id, title, completed, checked, priority }) => `
+const createTodoItem = ({ id, title, completed, checked, priority, dueDate }) => `
 <li data-id="${id}" class="${completed}">
     <div class="view">
         <input class="toggle" type="checkbox" ${checked}>
-        <label><span class="todo-title">${title}</span><span class="priority-label priority-${priority.toLowerCase()}">${priority}</span></label>
+        <label><span class="todo-title">${title}</span><span class="priority-label priority-${priority.toLowerCase()}">${priority}</span>${dueDate ? `<span class="due-date-label">Due ${dueDate}</span>` : `<button type="button" class="due-date-label due-date-empty">Add due date</button>`}<input class="due-date-edit" type="date" value="${dueDate}" aria-label="Edit due date"></label>
         <button class="destroy"></button>
     </div>
 </li>
@@ -55,6 +55,7 @@ class Template {
                 completed: item.completed ? "completed" : "",
                 checked: item.completed ? "checked" : "",
                 priority,
+                dueDate: item.dueDate ? escape(item.dueDate) : "",
             });
         });
 

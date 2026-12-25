@@ -1,7 +1,9 @@
 describe("Vanilla ES6 task priorities", () => {
-    const addTodo = (title, priority) => {
+    const addTodo = (title, priority, dueDate) => {
         if (priority)
             cy.get(".new-todo-priority").select(priority);
+        if (dueDate)
+            cy.get(".new-todo-due-date").type(dueDate);
 
         cy.get(".new-todo").type(`${title}{enter}`);
     };
@@ -56,5 +58,48 @@ describe("Vanilla ES6 task priorities", () => {
             .find(".priority-label").should("have.text", "High");
         cy.contains(".todo-list li", "Edited task").find(".priority-label").should("have.text", "Medium");
         cy.contains(".todo-list li", "Low task").should("not.exist");
+    });
+
+    it("creates, edits, removes, and preserves due dates", () => {
+        addTodo("Dated task", "High", "2026-12-31");
+        addTodo("Undated task", "Medium");
+
+        cy.contains(".todo-list li", "Dated task")
+            .find(".due-date-label")
+            .should("have.text", "Due 2026-12-31");
+        cy.contains(".todo-list li", "Undated task")
+            .find(".due-date-label")
+            .should("have.text", "Add due date");
+
+        cy.window().then((window) => {
+            const { todos } = JSON.parse(window.localStorage.getItem("javascript-es6-webpack"));
+            expect(todos.find((todo) => todo.title === "Dated task").dueDate).to.equal("2026-12-31");
+            expect(todos.find((todo) => todo.title === "Undated task").dueDate).to.equal("");
+        });
+
+        cy.reload();
+        cy.contains(".todo-list li", "Dated task")
+            .find(".due-date-label")
+            .should("have.text", "Due 2026-12-31");
+
+        cy.contains(".todo-list li", "Dated task").find(".due-date-label").click();
+        cy.contains(".todo-list li", "Dated task").find(".due-date-edit").clear().type("2027-01-15");
+        cy.contains(".todo-list li", "Dated task").find(".due-date-edit").blur();
+        cy.contains(".todo-list li", "Dated task")
+            .find(".due-date-label")
+            .should("have.text", "Due 2027-01-15");
+
+        cy.contains(".todo-list li", "Dated task").find(".due-date-label").click();
+        cy.contains(".todo-list li", "Dated task").find(".due-date-edit").clear();
+        cy.contains(".todo-list li", "Dated task").find(".due-date-edit").blur();
+        cy.contains(".todo-list li", "Dated task")
+            .find(".due-date-label")
+            .should("have.text", "Add due date");
+
+        cy.reload();
+        cy.window().then((window) => {
+            const { todos } = JSON.parse(window.localStorage.getItem("javascript-es6-webpack"));
+            expect(todos.find((todo) => todo.title === "Dated task").dueDate).to.equal("");
+        });
     });
 });
