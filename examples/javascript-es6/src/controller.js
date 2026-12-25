@@ -8,7 +8,7 @@ class Controller {
         this.model = model;
         this.view = view;
 
-        this.view.bindCallback("newTodo", (title) => this.addItem(title));
+        this.view.bindCallback("newTodo", (todo) => this.addItem(todo.title, todo.priority));
         this.view.bindCallback("itemEdit", (item) => this.editItem(item.id));
         this.view.bindCallback("itemEditDone", (item) => this.editItemSave(item.id, item.title));
         this.view.bindCallback("itemEditCancel", (item) => this.editItemCancel(item.id));
@@ -53,11 +53,11 @@ class Controller {
      * An event to fire whenever you want to add an item. Simply pass in the event
      * object and it'll handle the DOM insertion and saving of the new item.
      */
-    addItem(title) {
+    addItem(title, priority) {
         if (title.trim() === "")
             return;
 
-        this.model.create(title, () => {
+        this.model.create(title, priority, () => {
             this.view.render("clearNewTodo");
             this._filter(true);
         });

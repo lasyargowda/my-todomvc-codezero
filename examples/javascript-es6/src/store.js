@@ -1,9 +1,4 @@
 let uniqueID = 1;
-/* HOT MODULE SPECIFIC
- * Since hot reload blows away class instances, storage object is
- * moved outside of the class.
- */
-let memoryStorage = {};
 
 /**
  * Creates a new client side storage object and will create an empty
@@ -17,16 +12,26 @@ export class Store {
     constructor(name, callback) {
         this._dbName = name;
 
-        if (!memoryStorage[name]) {
-            const data = {
-                todos: [],
-            };
+        let storedData = localStorage.getItem(name);
 
-            memoryStorage[name] = JSON.stringify(data);
+        if (!storedData) {
+            storedData = JSON.stringify({ todos: [] });
+            localStorage.setItem(name, storedData);
         }
 
+        const data = JSON.parse(storedData);
+        uniqueID = Math.max(uniqueID, ...data.todos.map((todo) => todo.id + 1));
+
         if (callback)
-            callback(JSON.parse(memoryStorage[name]));
+            callback(data);
+    }
+
+    _getData() {
+        return JSON.parse(localStorage.getItem(this._dbName));
+    }
+
+    _saveData(data) {
+        localStorage.setItem(this._dbName, JSON.stringify(data));
     }
 
     /**
@@ -46,7 +51,7 @@ export class Store {
         if (!callback)
             return;
 
-        const { todos } = JSON.parse(memoryStorage[this._dbName]);
+        const { todos } = this._getData();
 
         callback(
             todos.filter((todo) => {
@@ -69,7 +74,7 @@ export class Store {
         if (!callback)
             return;
 
-        callback(JSON.parse(memoryStorage[this._dbName]).todos);
+        callback(this._getData().todos);
     }
 
     /**
@@ -81,7 +86,7 @@ export class Store {
      * @param {number} id An optional param to enter an ID of an item to update
      */
     save(updateData, callback, id) {
-        const data = JSON.parse(memoryStorage[this._dbName]);
+        const data = this._getData();
         const { todos } = data;
 
         // If an ID was actually given, find the item and update each property
@@ -95,16 +100,17 @@ export class Store {
                 }
             }
 
-            memoryStorage[this._dbName] = JSON.stringify(data);
+            this._saveData(data);
 
             if (callback)
-                callback(JSON.parse(memoryStorage[this._dbName]).todos);
+                callback(this._getData().todos);
         } else {
             // Generate an ID
+            uniqueID = Math.max(uniqueID, ...todos.map((todo) => todo.id + 1));
             updateData.id = uniqueID++;
 
             todos.push(updateData);
-            memoryStorage[this._dbName] = JSON.stringify(data);
+            this._saveData(data);
 
             if (callback)
                 callback([updateData]);
@@ -118,7 +124,7 @@ export class Store {
      * @param {function} callback The callback to fire after saving
      */
     remove(id, callback) {
-        const data = JSON.parse(memoryStorage[this._dbName]);
+        const data = this._getData();
         const { todos } = data;
 
         for (let i = 0; i < todos.length; i++) {
@@ -128,10 +134,10 @@ export class Store {
             }
         }
 
-        memoryStorage[this._dbName] = JSON.stringify(data);
+        this._saveData(data);
 
         if (callback)
-            callback(JSON.parse(memoryStorage[this._dbName]).todos);
+            callback(this._getData().todos);
     }
 
     /**
@@ -140,10 +146,10 @@ export class Store {
      * @param {function} callback The callback to fire after dropping the data
      */
     drop(callback) {
-        memoryStorage[this._dbName] = JSON.stringify({ todos: [] });
+        this._saveData({ todos: [] });
 
         if (callback)
-            callback(JSON.parse(memoryStorage[this._dbName]).todos);
+            callback(this._getData().todos);
     }
 }
 

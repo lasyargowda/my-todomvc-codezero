@@ -48,8 +48,8 @@ const _editItemDone = (id, title) => {
 
     listItem.className = listItem.className.replace(" editing", "");
 
-    qsa("label", listItem).forEach((label) => {
-        label.textContent = title;
+    qsa("label .todo-title", listItem).forEach((titleElement) => {
+        titleElement.textContent = title;
     });
 };
 
@@ -86,6 +86,7 @@ export default class View {
         this.$toggleAllInput = qs(".toggle-all");
         this.$toggleAll = qs(".toggle-all-label");
         this.$newTodo = qs(".new-todo");
+        this.$newTodoPriority = qs(".new-todo-priority");
 
         this.render = this.render.bind(this);
         this.bindCallback = this.bindCallback.bind(this);
@@ -113,6 +114,7 @@ export default class View {
                 break;
             case "clearNewTodo":
                 this.$newTodo.value = "";
+                this.$newTodoPriority.value = "Medium";
                 break;
             case "removeItem":
                 _removeItem(parameter, this.$todoList);
@@ -138,7 +140,10 @@ export default class View {
     bindCallback(event, handler) {
         switch (event) {
             case "newTodo":
-                $on(this.$newTodo, "change", () => handler(this.$newTodo.value));
+                $on(this.$newTodo, "change", () => handler({
+                    title: this.$newTodo.value,
+                    priority: this.$newTodoPriority.value,
+                }));
                 break;
             case "removeCompleted":
                 $on(this.$clearCompleted, "click", handler);

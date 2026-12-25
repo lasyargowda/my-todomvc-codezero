@@ -12,14 +12,16 @@ class Model {
      * Creates a new todo model
      *
      * @param {string} [title] The title of the task
+     * @param {string} [priority] The priority of the task
      * @param {function} [callback] The callback to fire after the model is created
      */
-    create(title, callback) {
+    create(title, priority, callback) {
         title = title || "";
 
         const newItem = {
             title: title.trim(),
             completed: false,
+            priority: priority || "Medium",
         };
 
         this.storage.save(newItem, callback);

@@ -15,11 +15,11 @@ const reHasUnescapedHtml = new RegExp(reUnescapedHtml.source);
 const escape = (str) => str && reHasUnescapedHtml.test(str) ? str.replace(reUnescapedHtml, escapeHtmlChar) : str;
 const escapeHtmlChar = (chr) => htmlEscapes[chr];
 
-const createTodoItem = ({ id, title, completed, checked, index }) => `
+const createTodoItem = ({ id, title, completed, checked, priority }) => `
 <li data-id="${id}" class="${completed}">
     <div class="view">
         <input class="toggle" type="checkbox" ${checked}>
-        <label>${title}</label>
+        <label><span class="todo-title">${title}</span><span class="priority-label priority-${priority.toLowerCase()}">${priority}</span></label>
         <button class="destroy"></button>
     </div>
 </li>
@@ -47,12 +47,14 @@ class Template {
         let view = "";
 
         data.reverse().forEach((item, index) => {
+            const priority = ["High", "Medium", "Low"].includes(item.priority) ? item.priority : "Medium";
+
             view += createTodoItem({
                 id: item.id,
                 title: escape(item.title),
                 completed: item.completed ? "completed" : "",
                 checked: item.completed ? "checked" : "",
-                index: index,
+                priority,
             });
         });
 

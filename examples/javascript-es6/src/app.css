@@ -18,3 +18,48 @@
 .toggle-graph:focus svg path {
     fill: black;
 }
+
+.new-todo-priority-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 60px;
+    border-top: 1px solid #e6e6e6;
+    color: #777;
+    font-size: 14px;
+}
+
+.new-todo-priority {
+    padding: 4px 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    color: #4d4d4d;
+    background: #fff;
+    font: inherit;
+}
+
+.todo-list li label .priority-label {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.todo-list li label .priority-high {
+    color: #a4262c;
+    background: #fde7e9;
+}
+
+.todo-list li label .priority-medium {
+    color: #8a5a00;
+    background: #fff4ce;
+}
+
+.todo-list li label .priority-low {
+    color: #237a3b;
+    background: #e5f4e8;
+}
