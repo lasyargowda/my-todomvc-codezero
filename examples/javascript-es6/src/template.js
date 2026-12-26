@@ -11,15 +11,21 @@ const htmlEscapes = {
 
 const reUnescapedHtml = /[&<>"'`]/g;
 const reHasUnescapedHtml = new RegExp(reUnescapedHtml.source);
+const categories = ["Work", "Personal", "Shopping", "Study"];
 
 const escape = (str) => str && reHasUnescapedHtml.test(str) ? str.replace(reUnescapedHtml, escapeHtmlChar) : str;
 const escapeHtmlChar = (chr) => htmlEscapes[chr];
 
-const createTodoItem = ({ id, title, completed, checked, index }) => `
+const categoryOptions = (category) => [
+    `<option value="" ${category ? "" : "selected"}>No category</option>`,
+    ...categories.map((value) => `<option value="${value}" ${category === value ? "selected" : ""}>${value}</option>`),
+].join("");
+
+const createTodoItem = ({ id, title, completed, checked, priority, dueDate, category }) => `
 <li data-id="${id}" class="${completed}">
     <div class="view">
         <input class="toggle" type="checkbox" ${checked}>
-        <label>${title}</label>
+        <label><span class="todo-title">${title}</span><span class="priority-label priority-${priority.toLowerCase()}">${priority}</span>${dueDate ? `<span class="due-date-label">Due ${dueDate}</span>` : `<button type="button" class="due-date-label due-date-empty">Add due date</button>`}<input class="due-date-edit" type="date" value="${dueDate}" aria-label="Edit due date"><button type="button" class="category-label ${category ? `category-${category.toLowerCase()}` : "category-empty"}">${category || "Add category"}</button><select class="category-edit" aria-label="Edit category">${categoryOptions(category)}</select></label>
         <button class="destroy"></button>
     </div>
 </li>
@@ -47,12 +53,17 @@ class Template {
         let view = "";
 
         data.reverse().forEach((item, index) => {
+            const priority = ["High", "Medium", "Low"].includes(item.priority) ? item.priority : "Medium";
+            const category = categories.includes(item.category) ? item.category : "";
+
             view += createTodoItem({
                 id: item.id,
                 title: escape(item.title),
                 completed: item.completed ? "completed" : "",
                 checked: item.completed ? "checked" : "",
-                index: index,
+                priority,
+                dueDate: item.dueDate ? escape(item.dueDate) : "",
+                category,
             });
         });
 

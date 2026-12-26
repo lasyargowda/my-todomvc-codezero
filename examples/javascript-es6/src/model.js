@@ -12,14 +12,20 @@ class Model {
      * Creates a new todo model
      *
      * @param {string} [title] The title of the task
+     * @param {string} [priority] The priority of the task
+     * @param {string} [dueDate] The optional due date of the task
+     * @param {string} [category] The optional category of the task
      * @param {function} [callback] The callback to fire after the model is created
      */
-    create(title, callback) {
+    create(title, priority, dueDate, category, callback) {
         title = title || "";
 
         const newItem = {
             title: title.trim(),
             completed: false,
+            priority: priority || "Medium",
+            dueDate: dueDate || "",
+            category: ["Work", "Personal", "Shopping", "Study"].includes(category) ? category : "",
         };
 
         this.storage.save(newItem, callback);
