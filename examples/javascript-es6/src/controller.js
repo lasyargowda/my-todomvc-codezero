@@ -8,10 +8,12 @@ class Controller {
         this.model = model;
         this.view = view;
 
-        this.view.bindCallback("newTodo", (todo) => this.addItem(todo.title, todo.priority, todo.dueDate));
+        this.view.bindCallback("newTodo", (todo) => this.addItem(todo.title, todo.priority, todo.dueDate, todo.category));
         this.view.bindCallback("itemEdit", (item) => this.editItem(item.id));
         this.view.bindCallback("itemEditDone", (item) => this.editItemSave(item.id, item.title, item.dueDate));
         this.view.bindCallback("itemEditCancel", (item) => this.editItemCancel(item.id));
+        this.view.bindCallback("itemCategoryEdit", (item) => this.editCategoryField(item.id));
+        this.view.bindCallback("itemCategorySave", (item) => this.editCategory(item.id, item.category));
         this.view.bindCallback("itemDueDateEdit", (item) => this.editDueDateField(item.id));
         this.view.bindCallback("itemDueDateSave", (item) => this.editDueDate(item.id, item.dueDate));
         this.view.bindCallback("itemRemove", (item) => this.removeItem(item.id));
@@ -55,11 +57,11 @@ class Controller {
      * An event to fire whenever you want to add an item. Simply pass in the event
      * object and it'll handle the DOM insertion and saving of the new item.
      */
-    addItem(title, priority, dueDate) {
+    addItem(title, priority, dueDate, category) {
         if (title.trim() === "")
             return;
 
-        this.model.create(title, priority, dueDate, () => {
+        this.model.create(title, priority, dueDate, category, () => {
             this.view.render("clearNewTodo");
             this._filter(true);
         });
@@ -94,6 +96,18 @@ class Controller {
     editDueDate(id, dueDate) {
         this.model.update(id, { dueDate: dueDate || "" }, () => {
             this.view.render("editDueDateDone", { id, dueDate });
+        });
+    }
+
+    editCategory(id, category) {
+        this.model.update(id, { category: category || "" }, () => {
+            this.view.render("editCategoryDone", { id, category: category || "" });
+        });
+    }
+
+    editCategoryField(id) {
+        this.model.read(id, (data) => {
+            this.view.render("editCategory", { id, category: data[0].category || "" });
         });
     }
 

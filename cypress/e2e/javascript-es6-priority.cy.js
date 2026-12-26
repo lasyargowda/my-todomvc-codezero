@@ -45,7 +45,7 @@ describe("Vanilla ES6 task priorities", () => {
         cy.contains(".todo-list li", "High task").find(".priority-label").should("have.text", "High");
 
         cy.contains(".filters a", "Active").click();
-        cy.contains(".todo-list li", "Medium task").find("label").dblclick();
+        cy.contains(".todo-list li", "Medium task").find(".todo-title").dblclick();
         cy.get(".todo-list li .edit").clear().type("Edited task{enter}");
         cy.contains(".todo-list li", "Edited task").find(".priority-label").should("have.text", "Medium");
 

@@ -103,6 +103,32 @@ const _editDueDate = (id, dueDate) => {
     }
 };
 
+const _editCategory = (id, category) => {
+    const listItem = qs(`[data-id="${id}"]`);
+    if (!listItem)
+        return;
+
+    listItem.className = `${listItem.className} editing-category`;
+    const categoryInput = qs("select.category-edit", listItem);
+    categoryInput.value = category || "";
+    categoryInput.focus();
+};
+
+const _editCategoryDone = (id, category) => {
+    const listItem = qs(`[data-id="${id}"]`);
+    if (!listItem)
+        return;
+
+    listItem.className = listItem.className.replace(" editing-category", "");
+    const categoryLabel = qs("label .category-label", listItem);
+    const categoryInput = qs("select.category-edit", listItem);
+    const validCategory = ["Work", "Personal", "Shopping", "Study"].includes(category) ? category : "";
+
+    categoryLabel.textContent = validCategory || "Add category";
+    categoryLabel.className = `category-label ${validCategory ? `category-${validCategory.toLowerCase()}` : "category-empty"}`;
+    categoryInput.value = validCategory;
+};
+
 const _itemId = (element) => {
     const li = $parent(element, "li");
     return parseInt(li.dataset.id, 10);
@@ -138,6 +164,7 @@ export default class View {
         this.$newTodo = qs(".new-todo");
         this.$newTodoPriority = qs(".new-todo-priority");
         this.$newTodoDueDate = qs(".new-todo-due-date");
+        this.$newTodoCategory = qs(".new-todo-category");
 
         this.render = this.render.bind(this);
         this.bindCallback = this.bindCallback.bind(this);
@@ -167,6 +194,7 @@ export default class View {
                 this.$newTodo.value = "";
                 this.$newTodoPriority.value = "Medium";
                 this.$newTodoDueDate.value = "";
+                this.$newTodoCategory.value = "";
                 break;
             case "removeItem":
                 _removeItem(parameter, this.$todoList);
@@ -189,6 +217,12 @@ export default class View {
             case "editDueDate":
                 _editDueDate(parameter.id, parameter.dueDate);
                 break;
+            case "editCategory":
+                _editCategory(parameter.id, parameter.category);
+                break;
+            case "editCategoryDone":
+                _editCategoryDone(parameter.id, parameter.category);
+                break;
             case "clearCompletedButton":
                 this._clearCompletedButton(parameter.completed, parameter.visible, this.clearCompletedButton);
                 break;
@@ -202,6 +236,7 @@ export default class View {
                     title: this.$newTodo.value,
                     priority: this.$newTodoPriority.value,
                     dueDate: this.$newTodoDueDate.value,
+                    category: this.$newTodoCategory.value,
                 }));
                 break;
             case "removeCompleted":
@@ -214,10 +249,19 @@ export default class View {
                 });
                 break;
             case "itemEdit":
-                $delegate(this.$todoList, "li label", "dblclick", (e) => handler({ id: _itemId(e.target) }));
+                $delegate(this.$todoList, "li .todo-title", "dblclick", (e) => handler({ id: _itemId(e.target) }));
                 break;
             case "itemDueDateEdit":
                 $delegate(this.$todoList, "li .due-date-label", "click", (e) => handler({ id: _itemId(e.target) }));
+                break;
+            case "itemCategoryEdit":
+                $delegate(this.$todoList, "li .category-label", "click", (e) => handler({ id: _itemId(e.target) }));
+                break;
+            case "itemCategorySave":
+                $delegate(this.$todoList, "li .category-edit", "change", (e) => handler({
+                    id: _itemId(e.target),
+                    category: e.target.value,
+                }));
                 break;
             case "itemRemove":
                 $delegate(this.$todoList, ".destroy", "click", (e) => handler({ id: _itemId(e.target) }));
